@@ -42,7 +42,7 @@ const whyItems = [
 ] as const;
 
 export const VisaCountryGrid = () => {
-   const { locale, t } = useT();
+   const { locale } = useT();
 
    return (
       <div className="row justify-content-center ebt-visa-country-grid">
@@ -56,10 +56,7 @@ export const VisaCountryGrid = () => {
                         <Image src={dest.image} alt={name} fill sizes="(max-width: 768px) 50vw, 25vw" />
                      </div>
                      <div className="ebt-visa-country-body">
-                        <h3 className="ebt-visa-country-name">{name}</h3>
-                        <p className="ebt-visa-country-meta mb-0">
-                           {t("visaDetail.processingLabel")} <span>{tx(dest.processing, locale)}</span>
-                        </p>
+                        <h3 className="ebt-visa-country-name mb-0">{name}</h3>
                      </div>
                   </Link>
                </div>
