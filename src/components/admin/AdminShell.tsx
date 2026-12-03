@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { api, initials } from "./api";
-import { Loading } from "./ui";
 
 export type Me = { id: string; name: string; email: string; role: "superadmin" | "admin" };
 const MeContext = createContext<Me | null>(null);
@@ -77,7 +76,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main className="ea-main">
-        <MeContext.Provider value={me}>{me ? children : <Loading />}</MeContext.Provider>
+        {/* Render the page right away so its data loads in parallel with /me (no waterfall). */}
+        <MeContext.Provider value={me}>{children}</MeContext.Provider>
       </main>
     </div>
   );

@@ -23,7 +23,8 @@ export default function TeamPage() {
   }, []);
   useEffect(load, [load]);
 
-  if (me?.role !== "superadmin") return <Empty icon="fas fa-lock" text="Only the super admin can manage the team." />;
+  if (!me) return <Loading />;
+  if (me.role !== "superadmin") return <Empty icon="fas fa-lock" text="Only the super admin can manage the team." />;
 
   const openForm = (m: TeamMember | "new") => {
     setEditing(m);

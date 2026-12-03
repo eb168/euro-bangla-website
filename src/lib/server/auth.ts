@@ -44,10 +44,17 @@ export const superAdminFromEnv = () => !!(process.env.SUPER_ADMIN_EMAIL && proce
  * Keeps the super admin in the DB in sync with SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD in .env.
  * Creates it if missing; if the .env values changed, updates the DB and logs out old sessions.
  */
+let superAdminSynced = false; // per warm instance: env values can only change on redeploy
+
 export async function ensureSuperAdmin() {
   const email = process.env.SUPER_ADMIN_EMAIL?.toLowerCase().trim();
   const password = process.env.SUPER_ADMIN_PASSWORD;
-  if (!email || !password) return;
+  if (!email || !password || superAdminSynced) return;
+  await syncSuperAdmin(email, password);
+  superAdminSynced = true;
+}
+
+async function syncSuperAdmin(email: string, password: string) {
   if (passwordProblem(password)) throw new Error(`SUPER_ADMIN_PASSWORD in .env is too weak: ${passwordProblem(password)}`);
   const admins = (await getDb()).collection<AdminDoc>("admins");
   const now = new Date();
@@ -110,9 +117,12 @@ export async function getSession(): Promise<SessionPayload | null> {
   const id = toObjectId(s.sub);
   if (!id) return null;
   const db = await getDb();
-  const session = await db.collection<SessionDoc>("sessions").findOne({ _id: s.sid, adminId: id });
+  // Both lookups in parallel: one DB round trip instead of two.
+  const [session, admin] = await Promise.all([
+    db.collection<SessionDoc>("sessions").findOne({ _id: s.sid, adminId: id }, { projection: { expiresAt: 1 } }),
+    db.collection<AdminDoc>("admins").findOne({ _id: id }, { projection: { passwordHash: 0 } }),
+  ]);
   if (!session || session.expiresAt < new Date()) return null;
-  const admin = await db.collection<AdminDoc>("admins").findOne({ _id: id });
   if (!admin || !admin.active) return null;
   return { sub: s.sub, sid: s.sid, email: admin.email, name: admin.name, role: admin.role };
 }

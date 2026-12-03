@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { api, fmtDate, initials } from "@/components/admin/api";
 import { Badge, ConfirmDelete, Empty, Loading } from "@/components/admin/ui";
@@ -26,7 +26,13 @@ export default function CustomersPage() {
       .catch((e) => toast.error(e.message));
   }, [q, status]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) {
+      firstLoad.current = false;
+      load();
+      return;
+    }
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load]);

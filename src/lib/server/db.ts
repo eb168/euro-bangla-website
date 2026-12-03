@@ -11,7 +11,8 @@ declare global {
 function getClient(): Promise<MongoClient> {
   if (!uri) throw new Error("DB_URL is not set in .env");
   if (!global._ebMongo) {
-    global._ebMongo = new MongoClient(uri).connect().catch((err) => {
+    // Reused across requests while the serverless instance is warm.
+    global._ebMongo = new MongoClient(uri, { maxPoolSize: 10, maxIdleTimeMS: 60_000 }).connect().catch((err) => {
       global._ebMongo = undefined;
       throw err;
     });
@@ -26,7 +27,8 @@ export async function getDb(): Promise<Db> {
   const db = client.db(process.env.DB_NAME || "eurobangla");
   if (!indexesReady) {
     indexesReady = true;
-    await Promise.all([
+    // Fire-and-forget: createIndex is a no-op when the index exists, so never make a request wait on it.
+    void Promise.all([
       db.collection("admins").createIndex({ email: 1 }, { unique: true }),
       db.collection("customers").createIndex({ createdAt: -1 }),
       db.collection("invoices").createIndex({ customerId: 1, createdAt: -1 }),

@@ -30,7 +30,7 @@ export default function Dashboard() {
     <>
       <div className="ea-page-head">
         <div>
-          <h1>Hello, {me?.name.split(" ")[0]}</h1>
+          <h1>Hello{me ? `, ${me.name.split(" ")[0]}` : ""}</h1>
           <p>Here is what is happening at Euro Bangla Travels.</p>
         </div>
         <Link className="ea-btn ea-btn-primary" href="/admin/customers"><i className="fas fa-plus" /> New contact</Link>
