@@ -1,0 +1,565 @@
+@use '../utils' as *;
+
+/*=============================
+   Euro Bangla form controls
+=============================*/
+
+.ebt-sr-only {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   padding: 0;
+   margin: -1px;
+   overflow: hidden;
+   clip: rect(0, 0, 0, 0);
+   white-space: nowrap;
+   border: 0;
+}
+
+.ebt-field {
+   display: flex;
+   flex-direction: column;
+   gap: var(--tg-space-8);
+   min-width: 0;
+}
+
+.ebt-label {
+   display: flex;
+   align-items: baseline;
+   gap: var(--tg-space-8);
+   margin: 0;
+   color: var(--tg-ink-1);
+   font-family: var(--tg-ff-body);
+   @include text('label');
+   text-transform: none;
+}
+
+.ebt-label-note {
+   color: var(--tg-ink-4);
+   font-weight: 400;
+   @include text('caption');
+}
+
+/* Element-qualified so these beat the template's `input[type="text"]` base
+   without needing !important. */
+input.ebt-control,
+select.ebt-control,
+textarea.ebt-control {
+   display: block;
+   width: 100%;
+   max-width: 100%;
+   height: var(--tg-control-h-md);
+   margin: 0;
+   padding: 0 var(--tg-space-16);
+   border: 1px solid var(--tg-border-1);
+   border-radius: var(--tg-radius-sm);
+   background-color: var(--tg-common-white);
+   box-shadow: none;
+   box-sizing: border-box;
+   color: var(--tg-ink-1);
+   font-family: var(--tg-ff-body);
+   @include text('body-s');
+   line-height: normal;
+   appearance: none;
+   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+   &::placeholder {
+      color: var(--tg-ink-4);
+      font-size: inherit;
+      opacity: 1;
+   }
+
+   &:hover:not(:disabled) {
+      border-color: var(--tg-border-2);
+   }
+
+   &:focus,
+   &:focus-visible {
+      outline: none;
+      border-color: var(--tg-theme-primary);
+      box-shadow: 0 0 0 3px rgba(0, 71, 171, 0.18);
+   }
+
+   &:disabled {
+      background-color: var(--tg-grey-3);
+      border-color: var(--tg-border-1);
+      color: var(--tg-ink-5);
+      cursor: not-allowed;
+   }
+
+   &[aria-invalid='true'] {
+      border-color: var(--tg-state-error);
+
+      &:focus,
+      &:focus-visible {
+         box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.18);
+      }
+   }
+
+   &.is-valid {
+      border-color: var(--tg-theme-secondary);
+   }
+}
+
+input.ebt-control--sm,
+select.ebt-control--sm {
+   height: var(--tg-control-h-sm);
+   padding: 0 var(--tg-space-12);
+}
+
+input.ebt-control--lg,
+select.ebt-control--lg {
+   height: var(--tg-control-h-lg);
+   @include text('body-m');
+}
+
+textarea.ebt-control {
+   height: auto;
+   min-height: 160px;
+   padding: var(--tg-space-12) var(--tg-space-16);
+   line-height: 1.5;
+   resize: vertical;
+}
+
+select.ebt-control {
+   padding-right: var(--tg-space-40);
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+   background-repeat: no-repeat;
+   background-position: right var(--tg-space-16) center;
+   background-size: 16px;
+   cursor: pointer;
+}
+
+/* Messages pair an icon with the text so state is never carried by colour
+   alone. */
+.ebt-field-msg {
+   display: flex;
+   align-items: flex-start;
+   gap: var(--tg-space-8);
+   margin: 0;
+   color: var(--tg-ink-4);
+   @include text('caption');
+
+   svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+   }
+}
+
+.ebt-field-msg--error {
+   color: var(--tg-state-error);
+   font-weight: 500;
+}
+
+.ebt-field-msg--success {
+   color: var(--tg-state-success);
+   font-weight: 500;
+}
+
+.ebt-form-grid {
+   display: grid;
+   grid-template-columns: 1fr;
+   gap: var(--tg-space-16);
+}
+
+.ebt-form-grid--full {
+   grid-column: 1 / -1;
+}
+
+/* Submit-level feedback. Kept borderless with a leading rule so it reads as a
+   status line rather than a decorative alert card. */
+.ebt-form-status {
+   display: flex;
+   align-items: flex-start;
+   gap: var(--tg-space-12);
+   margin: 0;
+   padding: var(--tg-space-12) var(--tg-space-16);
+   border-left: 3px solid var(--tg-border-1);
+   border-radius: var(--tg-radius-xs);
+   background: var(--tg-grey-5);
+   color: var(--tg-ink-2);
+   @include text('body-s');
+
+   svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+   }
+}
+
+.ebt-form-status--error {
+   border-left-color: var(--tg-state-error);
+   color: var(--tg-state-error);
+}
+
+.ebt-form-status--success {
+   border-left-color: var(--tg-theme-secondary);
+   color: var(--tg-state-success);
+}
+
+/* Checkbox and radio: native control kept for keyboard and AT, sized up to the
+   20px box the rest of the system uses. */
+.ebt-check {
+   display: flex;
+   align-items: flex-start;
+   gap: var(--tg-space-8);
+   min-height: var(--tg-control-tap-min);
+   padding: var(--tg-space-12) 0;
+   margin: 0;
+   color: var(--tg-ink-2);
+   @include text('body-s');
+   cursor: pointer;
+
+   input {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--tg-theme-primary);
+      cursor: pointer;
+
+      &:focus-visible {
+         @include focus-ring(1px);
+      }
+   }
+}
+
+.ebt-stepper {
+   display: inline-flex;
+   align-items: center;
+   gap: var(--tg-space-4);
+}
+
+/*=============================
+   Inquiry form
+=============================*/
+
+.ebt-inq-form {
+   display: flex;
+   flex-direction: column;
+   gap: var(--tg-space-20);
+}
+
+.ebt-inq-form--compact {
+   gap: var(--tg-space-16);
+}
+
+.ebt-inq-lead {
+   margin: 0;
+   color: var(--tg-ink-4);
+   @include text('body-s');
+   line-height: 1.5;
+}
+
+.ebt-phone {
+   display: flex;
+   align-items: stretch;
+   width: 100%;
+   overflow: hidden;
+   border: 1px solid var(--tg-border-1);
+   border-radius: var(--tg-radius-sm);
+   background: var(--tg-common-white);
+   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+   &:hover:not(:has(:disabled)) {
+      border-color: var(--tg-border-2);
+   }
+
+   &:focus-within {
+      border-color: var(--tg-theme-primary);
+      box-shadow: 0 0 0 3px rgba(0, 71, 171, 0.18);
+   }
+
+   &.is-invalid {
+      border-color: var(--tg-state-error);
+
+      &:focus-within {
+         box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.18);
+      }
+   }
+
+   .ebt-phone-code,
+   input.ebt-control {
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+
+      &:hover:not(:disabled),
+      &:focus,
+      &:focus-visible {
+         border: 0;
+         box-shadow: none;
+      }
+   }
+
+   .ebt-phone-code {
+      flex: 0 0 96px;
+      width: 96px;
+      padding-left: var(--tg-space-12);
+      padding-right: var(--tg-space-32);
+      background-color: rgba(0, 71, 171, 0.08);
+      background-position: right 10px center;
+      color: var(--tg-theme-primary);
+      font-weight: 600;
+      border-right: 1px solid var(--tg-border-1);
+   }
+
+   input.ebt-control {
+      flex: 1 1 auto;
+      min-width: 0;
+   }
+}
+
+.ebt-inq-card {
+   display: flex;
+   flex-direction: column;
+   padding: 40px 36px;
+   border-radius: 24px;
+   background: #ffffff;
+   border: 1px solid #e2e8f0;
+   box-shadow: none;
+}
+
+.ebt-inq-split-card {
+   display: grid;
+   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+   gap: 32px;
+   align-items: start;
+   background: transparent;
+   box-shadow: none;
+   border: 0;
+   border-radius: 0;
+
+   .ebt-inq-card {
+      box-shadow: none;
+      border-radius: 24px;
+      border: 1px solid #e2e8f0;
+      padding: 44px 40px 40px;
+   }
+
+   @media #{$lg,$md,$sm,$xs} {
+      grid-template-columns: 1fr;
+      gap: 24px;
+
+      .ebt-inq-card {
+         padding: 32px 24px 28px;
+         border-radius: 20px;
+      }
+   }
+}
+
+.ebt-inq-aside {
+   display: flex;
+   flex-direction: column;
+   justify-content: flex-start;
+   height: 100%;
+   min-height: 0;
+   padding: 44px 36px 36px;
+   background: #ffffff;
+   border: none;
+   border-radius: 24px;
+   box-shadow: none;
+   color: #0f172a;
+
+   @media #{$lg,$md,$sm,$xs} {
+      padding: 32px 24px 28px;
+      border-radius: 20px;
+   }
+}
+
+
+.ebt-inq-aside h2 {
+   margin: 0 0 10px;
+   color: #0f172a;
+   font-family: var(--tg-ff-body);
+   font-size: 30px;
+   font-weight: 700;
+   line-height: 1.3;
+   letter-spacing: normal;
+}
+
+.ebt-inq-aside-text {
+   margin: 0 0 24px;
+   max-width: 28rem;
+   color: #64748b;
+   font-family: var(--tg-ff-body);
+   font-size: 15px;
+   font-weight: 400;
+   line-height: 1.6;
+}
+
+.ebt-contact-page {
+   .ebt-inq-aside {
+      justify-content: flex-start;
+   }
+}
+
+.ebt-contact-map {
+   margin-top: 24px;
+   overflow: hidden;
+   border-radius: 18px;
+   border: 2px solid #ffffff;
+   background: #ffffff;
+   box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.12);
+
+   iframe {
+      display: block;
+      width: 100%;
+      height: 200px;
+      border-radius: 16px;
+   }
+}
+
+.ebt-contact-social {
+   margin-top: 24px;
+   padding-top: 20px;
+   border-top: 1px solid #f1f5f9;
+}
+
+.ebt-contact-social-label {
+   margin: 0 0 14px;
+   font-family: var(--tg-ff-body);
+   font-size: 13px;
+   font-weight: 600;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: #64748b;
+}
+
+.ebt-contact-social-icons {
+   display: flex;
+   gap: 12px;
+}
+
+.ebt-contact-social-icon {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 48px;
+   height: 48px;
+   border-radius: 14px;
+   border: none;
+   color: #fff;
+   text-decoration: none;
+   transition: all 0.2s ease;
+
+   &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+   }
+
+   &--fb { background: #1877f2; }
+   &--ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); }
+   &--yt { background: #ff0000; }
+   &--wa { background: #25d366; }
+}
+
+.ebt-inq-card-head {
+   margin-bottom: 28px;
+
+   h2 {
+      margin: 0 0 10px;
+      color: #0f172a;
+      font-family: var(--tg-ff-body);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: normal;
+   }
+
+   p {
+      margin: 0;
+      color: #64748b;
+      font-family: var(--tg-ff-body);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.6;
+   }
+}
+
+.ebt-inq-done {
+   display: flex;
+   flex-direction: column;
+   gap: var(--tg-space-12);
+}
+
+.ebt-inq-done-ref {
+   margin: 0;
+   color: var(--tg-ink-2);
+   @include text('body-m');
+}
+
+.ebt-inq-done-text {
+   margin: 0;
+   color: var(--tg-ink-4);
+   @include text('body-s');
+}
+
+.ebt-inq-done-actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: var(--tg-space-12);
+   margin-top: var(--tg-space-4);
+}
+
+.ebt-inq-done--compact .ebt-inq-done-actions {
+   flex-direction: column;
+
+   .ebt-btn {
+      width: 100%;
+   }
+}
+
+.ebt-stepper-value {
+   min-width: var(--tg-space-40);
+   text-align: center;
+   color: var(--tg-ink-1);
+   @include text('label');
+   font-variant-numeric: tabular-nums;
+}
+
+/*=============================
+   Hero booking form
+=============================*/
+
+.ebt-booking-wrap {
+   label.tg-booking-form-title {
+      display: block;
+      cursor: pointer;
+   }
+
+   // The suggestion list used to be click-only <li>s; the inner button is what
+   // makes the options reachable by keyboard, so it has to fill the row.
+   .ebt-booking-option {
+      display: flex;
+      align-items: center;
+      gap: var(--tg-space-8);
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+   }
+
+   .tg-booking-quantity-item button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+   }
+
+   .ebt-booking-toggle {
+      min-height: var(--tg-control-h-sm);
+      @include text('btn-s');
+   }
+
+   .ebt-booking-radio {
+      span {
+         font-family: var(--tg-ff-body);
+      }
+
+      input[type="radio"]:focus-visible {
+         @include focus-ring(2px);
+      }
+   }
+}

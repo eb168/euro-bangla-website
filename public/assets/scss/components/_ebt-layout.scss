@@ -1,0 +1,224 @@
+@use '../utils' as *;
+
+/*=============================
+   Euro Bangla layout + surfaces
+=============================*/
+
+/* One content width for every page. Bootstrap's ladder of max-widths is capped
+   here and the side padding follows the desktop / tablet / mobile steps. */
+.ebt-site {
+   .container,
+   .container-fluid {
+      padding-left: var(--tg-layout-pad-mobile);
+      padding-right: var(--tg-layout-pad-mobile);
+   }
+
+   .container {
+      max-width: var(--tg-layout-container-max);
+   }
+
+   .row {
+      --bs-gutter-x: var(--tg-layout-gutter-mobile);
+   }
+
+   @media (min-width: 768px) {
+      .container,
+      .container-fluid {
+         padding-left: var(--tg-layout-pad-tablet);
+         padding-right: var(--tg-layout-pad-tablet);
+      }
+
+      .row {
+         --bs-gutter-x: var(--tg-layout-gutter-tablet);
+      }
+   }
+
+   @media (min-width: 1200px) {
+      .container,
+      .container-fluid {
+         padding-left: var(--tg-layout-pad);
+         padding-right: var(--tg-layout-pad);
+      }
+
+      .row {
+         --bs-gutter-x: var(--tg-layout-gutter);
+      }
+   }
+}
+
+/* The template strips focus rings globally, which leaves the site unusable by
+   keyboard. Restore a visible ring for keyboard users only. */
+.ebt-site {
+   a:focus-visible,
+   button:focus-visible,
+   summary:focus-visible,
+   [tabindex]:focus-visible {
+      @include focus-ring();
+   }
+
+   .swiper-pagination-bullet:focus-visible {
+      @include focus-ring();
+   }
+}
+
+/*=============================
+   Navigation
+=============================*/
+
+.ebt-site {
+   /* Every icon-only control in the chrome gets a real tap target. */
+   .tgmenu-offcanvas-open-btn,
+   .ebt-mobile-close,
+   .offCanvas__close-icon button,
+   .dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--tg-control-tap-min);
+      min-height: var(--tg-control-tap-min);
+   }
+
+   .tgmenu-offcanvas-open-btn {
+      flex-direction: column;
+      gap: 5px;
+   }
+
+   .tg-lang-switcher-btn {
+      min-height: var(--tg-control-tap-min);
+      padding-left: var(--tg-space-8);
+      padding-right: var(--tg-space-8);
+   }
+
+   .tg-lang-switcher-item {
+      min-height: var(--tg-control-tap-min);
+   }
+
+   .tg-footer-form {
+      overflow: hidden;
+      border-radius: 5px;
+      background: var(--tg-common-white);
+
+      form {
+         position: relative;
+         display: block;
+      }
+
+      input {
+         height: 45px;
+         border-radius: 5px;
+         padding-right: 52px;
+      }
+
+      .tg-footer-form-btn {
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         position: absolute;
+         top: 0;
+         right: 0;
+         bottom: 0;
+         width: 45px;
+         height: 45px;
+         min-width: 45px;
+         min-height: 45px;
+         padding: 0;
+         border: 0;
+         border-radius: 0 5px 5px 0;
+         transform: none;
+         line-height: 0;
+      }
+   }
+
+   .tg-footer-social a,
+   .tgmobile__menu .social-links a,
+   .offCanvas__social-icon a {
+      min-width: var(--tg-control-tap-min);
+      min-height: var(--tg-control-tap-min);
+   }
+
+   .scroll__top {
+      @media #{$xs} {
+         width: var(--tg-control-tap-min);
+         height: var(--tg-control-tap-min);
+         line-height: var(--tg-control-tap-min);
+      }
+   }
+
+   .tg-breadcrumb-list-4 a,
+   .ebt-contact-item {
+      min-height: var(--tg-control-tap-min);
+   }
+}
+
+/* The 404 uses the template's 237px band, which is far outside the section
+   scale. */
+.ebt-site .tg-error-spacing {
+   padding-top: var(--tg-space-120);
+   padding-bottom: var(--tg-space-120);
+
+   @media #{$md,$sm,$xs} {
+      padding-top: var(--tg-space-80);
+      padding-bottom: var(--tg-space-80);
+   }
+}
+
+/*=============================
+   Card surface
+=============================*/
+
+.ebt-card {
+   display: flex;
+   flex-direction: column;
+   width: 100%;
+   height: 100%;
+   overflow: hidden;
+   background: var(--tg-common-white);
+   border: 1px solid var(--tg-border-4);
+   border-radius: var(--tg-radius-lg);
+   transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+   &:hover {
+      border-color: var(--tg-border-5);
+      box-shadow: var(--tg-shadow-1);
+   }
+}
+
+.ebt-card-body {
+   display: flex;
+   flex: 1 1 auto;
+   flex-direction: column;
+   padding: var(--tg-space-20);
+}
+
+/* Doubles as the image placeholder: the neutral fill shows while the photo
+   loads and behind any transparent edge. */
+.ebt-media {
+   position: relative;
+   display: block;
+   overflow: hidden;
+   background: var(--tg-grey-3);
+
+   img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+   }
+}
+
+.ebt-ratio-16x9 {
+   aspect-ratio: 16 / 9;
+}
+
+.ebt-ratio-3x2 {
+   aspect-ratio: 3 / 2;
+}
+
+.ebt-ratio-4x3 {
+   aspect-ratio: 4 / 3;
+}
+
+.ebt-ratio-1x1 {
+   aspect-ratio: 1 / 1;
+}
+
